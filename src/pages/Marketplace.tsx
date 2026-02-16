@@ -4,7 +4,7 @@ import Footer from "@/components/Footer";
 import PropertyCard from "@/components/PropertyCard";
 import { properties } from "@/data/mockData";
 import { Search, SlidersHorizontal } from "lucide-react";
-import { useAllProperties } from "@/api/useProperty";
+import { useAllProperties } from "@/api/useAllProperties";
 
 const Marketplace = () => {
   const [searchTerm, setSearchTerm] = useState("");

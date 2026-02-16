@@ -19,9 +19,9 @@ const PropertyDetail = () => {
   const { id } = useParams();
   const property = properties.find((p) => p.id === id);
 
- const PropertyCard = () => {
-  const {id} = useParams()
- }
+  const PropertyCard = () => {
+    const { id } = useParams()
+  }
 
   if (!property) {
     return (
@@ -249,11 +249,10 @@ const PropertyDetail = () => {
                 <button
                   onClick={handleBuyTokens}
                   disabled={property.status === "sold"}
-                  className={`w-full py-4 rounded-xl font-semibold transition-all ${
-                    property.status === "sold"
+                  className={`w-full py-4 rounded-xl font-semibold transition-all ${property.status === "sold"
                       ? "bg-white/10 text-muted-foreground cursor-not-allowed"
                       : "btn-wallet"
-                  }`}
+                    }`}
                 >
                   {property.status === "sold" ? "Sold Out" : "Buy Tokens"}
                 </button>

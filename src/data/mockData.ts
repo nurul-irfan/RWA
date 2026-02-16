@@ -5,7 +5,6 @@ export interface Property {
   city: string;
   country: string;
   image: string;
-  status: 'open' | 'rented' | 'sold';
   apy: number;
   tokenPrice: number;
   totalTokens: number;
@@ -44,7 +43,6 @@ export const properties: Property[] = [
     city: 'Florida',
     country: 'USA',
     image: 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=800',
-    status: 'open',
     apy: 12.4,
     tokenPrice: 250,
     totalTokens: 1000,
@@ -63,7 +61,6 @@ export const properties: Property[] = [
     city: 'Pennsylvania',
     country: 'USA',
     image: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=800',
-    status: 'open',
     apy: 13.1,
     tokenPrice: 250,
     totalTokens: 800,
@@ -82,7 +79,6 @@ export const properties: Property[] = [
     city: 'Georgia',
     country: 'USA',
     image: 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=800',
-    status: 'sold',
     apy: 15.7,
     tokenPrice: 250,
     totalTokens: 1200,
@@ -101,7 +97,6 @@ export const properties: Property[] = [
     city: 'Texas',
     country: 'USA',
     image: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800',
-    status: 'rented',
     apy: 15,
     tokenPrice: 250,
     totalTokens: 600,
@@ -120,7 +115,6 @@ export const properties: Property[] = [
     city: 'Arizona',
     country: 'USA',
     image: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=800',
-    status: 'sold',
     apy: 14.1,
     tokenPrice: 250,
     totalTokens: 900,
@@ -139,7 +133,6 @@ export const properties: Property[] = [
     city: 'Virginia',
     country: 'USA',
     image: 'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?w=800',
-    status: 'sold',
     apy: 15.3,
     tokenPrice: 250,
     totalTokens: 1100,
@@ -158,7 +151,6 @@ export const properties: Property[] = [
     city: 'Arizona',
     country: 'USA',
     image: 'https://images.unsplash.com/photo-1600585154526-990dced4db0d?w=800',
-    status: 'sold',
     apy: 13.2,
     tokenPrice: 250,
     totalTokens: 750,
@@ -177,7 +169,6 @@ export const properties: Property[] = [
     city: 'Texas',
     country: 'USA',
     image: 'https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=800',
-    status: 'sold',
     apy: 15,
     tokenPrice: 250,
     totalTokens: 1000,
@@ -196,7 +187,6 @@ export const properties: Property[] = [
     city: 'Texas',
     country: 'USA',
     image: 'https://images.unsplash.com/photo-1600573472550-8090b5e0745e?w=800',
-    status: 'sold',
     apy: 14.4,
     tokenPrice: 250,
     totalTokens: 850,
