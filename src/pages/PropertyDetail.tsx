@@ -46,7 +46,7 @@ const PropertyDetail = () => {
   };
 
   const getStatusBadge = () => {
-    switch (property.status) {
+    switch (property.investmentStatus) {
       case "open":
         return (
           <span className="status-badge status-open text-base px-4 py-2">
@@ -248,13 +248,13 @@ const PropertyDetail = () => {
 
                 <button
                   onClick={handleBuyTokens}
-                  disabled={property.status === "sold"}
-                  className={`w-full py-4 rounded-xl font-semibold transition-all ${property.status === "sold"
+                  disabled={property.investmentStatus === "sold"}
+                  className={`w-full py-4 rounded-xl font-semibold transition-all ${property.investmentStatus === "sold"
                       ? "bg-white/10 text-muted-foreground cursor-not-allowed"
                       : "btn-wallet"
                     }`}
                 >
-                  {property.status === "sold" ? "Sold Out" : "Buy Tokens"}
+                  {property.investmentStatus === "sold" ? "Sold Out" : "Buy Tokens"}
                 </button>
               </div>
 

@@ -15,6 +15,7 @@ export interface Property {
   area: number;
   description: string;
   monthlyRent: number;
+  investmentStatus?:string;
 }
 
 export interface Investor {

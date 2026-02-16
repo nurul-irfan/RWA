@@ -8,21 +8,19 @@ interface PropertyCardProps {
 
 const PropertyCard = ({ property }: PropertyCardProps) => {
   const getStatusBadge = () => {
-    switch (property.status) {
+    switch (property.investmentStatus) {
       case 'open':
         return <span className="status-badge status-open">Open</span>;
-      case 'rented':
-        return <span className="status-badge status-rented">Fully Rented</span>;
       case 'sold':
         return <span className="status-badge bg-orange-500/20 text-orange-400">Sold Out</span>;
     }
   };
 
   const getRentedBadge = () => {
-    if (property.status === 'rented' || property.status === 'sold') {
+    if (property.investmentStatus === 'rented' || property.investmentStatus === 'sold') {
       return <span className="status-badge status-rented">Fully Rented</span>;
     }
-    if (property.status === 'open') {
+    if (property.investmentStatus === 'open') {
       return <span className="status-badge bg-accent/20 text-accent">Rental</span>;
     }
     return null;

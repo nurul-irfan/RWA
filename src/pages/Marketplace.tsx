@@ -17,7 +17,7 @@ const Marketplace = () => {
       property.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       property.location.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus =
-      statusFilter === "all" || property.status === statusFilter;
+      statusFilter === "all" || property.investmentStatus === statusFilter;
     return matchesSearch && matchesStatus;
   });
 
