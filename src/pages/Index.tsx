@@ -12,7 +12,6 @@ import { properties } from "@/data/mockData";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import AssetsOriginatedSection from "@/components/AssetsOriginatedSection";
-// import HowEstateProtocolWorks from "@/components/HowEstateProtocolWorks";
 
 const Index = () => {
   const featuredProperties = properties.slice(0, 4);

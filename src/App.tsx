@@ -31,7 +31,15 @@ import UserRefer from "./pages/user/UserRefer";
 import { WalletProvider } from "./providers/WalletProvider";
 
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 1000 * 60, // 1 minute
+      refetchOnWindowFocus: false,
+      retry: 2,
+    },
+  },
+})
 
 const App = () => (
  <QueryClientProvider client={queryClient}>
