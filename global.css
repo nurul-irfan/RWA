@@ -1,0 +1,13 @@
+.custom-connect-btn {
+  background: linear-gradient(90deg, #6b5bce, #d63384);
+  color: white;
+  padding: 0.75rem 1.25rem;
+  font-weight: 600;
+  border-radius: 9999px;
+  transition: 0.2s ease;
+}
+
+.custom-connect-btn:hover {
+  opacity: 0.9;
+  transform: scale(1.05);
+}
