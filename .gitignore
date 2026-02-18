@@ -50,6 +50,7 @@ coverage/
 *.swp
 *.swo
 *.swn
+package-lock.json
 
 # =========================
 # OS Files
