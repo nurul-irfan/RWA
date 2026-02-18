@@ -14,16 +14,13 @@ import {
   Calendar,
 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
+import { useProperty } from "@/api/useProperty";
 
 const PropertyDetail = () => {
   const { id } = useParams();
-  const property = properties.find((p) => p.id === id);
+  const { data, isLoading, error } = useProperty(id);
 
- const PropertyCard = () => {
-  const {id} = useParams()
- }
-
-  if (!property) {
+  if (!data) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
@@ -46,7 +43,7 @@ const PropertyDetail = () => {
   };
 
   const getStatusBadge = () => {
-    switch (property.status) {
+    switch (data.investmentStatus) {
       case "open":
         return (
           <span className="status-badge status-open text-base px-4 py-2">
@@ -89,8 +86,8 @@ const PropertyDetail = () => {
               {/* Image Gallery */}
               <div className="glass-card overflow-hidden">
                 <img
-                  src={property.image}
-                  alt={property.name}
+                  src={data.image}
+                  alt={data.name}
                   className="w-full h-64 lg:h-96 object-cover"
                 />
               </div>
@@ -102,12 +99,12 @@ const PropertyDetail = () => {
                 </div>
 
                 <h1 className="font-display text-3xl lg:text-4xl font-bold text-white mb-4">
-                  {property.name}
+                  {data.name}
                 </h1>
 
                 <div className="flex items-center gap-2 text-muted-foreground mb-6">
                   <MapPin className="w-5 h-5" />
-                  <span>{property.location}</span>
+                  <span>{data.location}</span>
                 </div>
 
                 {/* Amenities */}
@@ -118,7 +115,7 @@ const PropertyDetail = () => {
                     </div>
                     <div>
                       <p className="text-white font-medium">
-                        {property.bedrooms}
+                        {data.bedrooms}
                       </p>
                       <p className="text-xs text-muted-foreground">Bedrooms</p>
                     </div>
@@ -129,7 +126,7 @@ const PropertyDetail = () => {
                     </div>
                     <div>
                       <p className="text-white font-medium">
-                        {property.bathrooms}
+                        {data.bathrooms}
                       </p>
                       <p className="text-xs text-muted-foreground">Bathrooms</p>
                     </div>
@@ -139,7 +136,7 @@ const PropertyDetail = () => {
                       <Square className="w-5 h-5 text-primary" />
                     </div>
                     <div>
-                      <p className="text-white font-medium">{property.area}</p>
+                      <p className="text-white font-medium">{data.area}</p>
                       <p className="text-xs text-muted-foreground">Sq Ft</p>
                     </div>
                   </div>
@@ -150,7 +147,7 @@ const PropertyDetail = () => {
                   About This Property
                 </h3>
                 <p className="text-muted-foreground leading-relaxed mb-8">
-                  {property.description}
+                  {data.description}
                 </p>
 
                 {/* Documents */}
@@ -195,35 +192,35 @@ const PropertyDetail = () => {
                   <div className="flex items-center justify-between p-4 rounded-xl bg-white/5">
                     <span className="text-muted-foreground">Token Price</span>
                     <span className="text-2xl font-bold text-white">
-                      ${property.tokenPrice}
+                      ${data.tokenPrice}
                     </span>
                   </div>
 
                   <div className="flex items-center justify-between p-4 rounded-xl bg-white/5">
                     <span className="text-muted-foreground">Expected APY</span>
                     <span className="text-2xl font-bold gradient-text">
-                      {property.apy}%
+                      {data.apy}%
                     </span>
                   </div>
 
                   <div className="flex items-center justify-between">
                     <span className="text-muted-foreground">Total Tokens</span>
                     <span className="text-white font-medium">
-                      {property.totalTokens.toLocaleString()}
+                      {data.totalTokens.toLocaleString()}
                     </span>
                   </div>
 
                   <div className="flex items-center justify-between">
                     <span className="text-muted-foreground">Available</span>
                     <span className="text-white font-medium">
-                      {property.availableTokens.toLocaleString()}
+                      {data.availableTokens.toLocaleString()}
                     </span>
                   </div>
 
                   <div className="flex items-center justify-between">
                     <span className="text-muted-foreground">Monthly Rent</span>
                     <span className="text-white font-medium">
-                      ${property.monthlyRent.toLocaleString()}
+                      ${data.monthlyRent.toLocaleString()}
                     </span>
                   </div>
                 </div>
@@ -235,27 +232,26 @@ const PropertyDetail = () => {
                       Funded
                     </span>
                     <span className="text-sm font-medium text-primary">
-                      {property.fundedPercent}%
+                      {data.fundedPercent}%
                     </span>
                   </div>
                   <div className="h-3 rounded-full bg-white/10 overflow-hidden">
                     <div
                       className="h-full rounded-full bg-gradient-to-r from-primary to-accent"
-                      style={{ width: `${property.fundedPercent}%` }}
+                      style={{ width: `${data.fundedPercent}%` }}
                     />
                   </div>
                 </div>
 
                 <button
                   onClick={handleBuyTokens}
-                  disabled={property.status === "sold"}
-                  className={`w-full py-4 rounded-xl font-semibold transition-all ${
-                    property.status === "sold"
-                      ? "bg-white/10 text-muted-foreground cursor-not-allowed"
-                      : "btn-wallet"
-                  }`}
+                  disabled={data.investmentStatus === "sold"}
+                  className={`w-full py-4 rounded-xl font-semibold transition-all ${data.investmentStatus === "sold"
+                    ? "bg-white/10 text-muted-foreground cursor-not-allowed"
+                    : "btn-wallet"
+                    }`}
                 >
-                  {property.status === "sold" ? "Sold Out" : "Buy Tokens"}
+                  {data.investmentStatus === "sold" ? "Sold Out" : "Buy Tokens"}
                 </button>
               </div>
 

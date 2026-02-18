@@ -4,17 +4,20 @@ import Footer from "@/components/Footer";
 import PropertyCard from "@/components/PropertyCard";
 import { properties } from "@/data/mockData";
 import { Search, SlidersHorizontal } from "lucide-react";
+import { useAllProperties } from "@/api/useAllProperties";
 
 const Marketplace = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
 
-  const filteredProperties = properties.filter((property) => {
+  const { data, error } = useAllProperties();
+
+  const filteredProperties = data.filter((property) => {
     const matchesSearch =
       property.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       property.location.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus =
-      statusFilter === "all" || property.status === statusFilter;
+      statusFilter === "all" || property.investmentStatus === statusFilter;
     return matchesSearch && matchesStatus;
   });
 
@@ -60,41 +63,37 @@ const Marketplace = () => {
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setStatusFilter("all")}
-                className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
-                  statusFilter === "all"
+                className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${statusFilter === "all"
                     ? "bg-primary text-white"
                     : "bg-white/5 text-muted-foreground hover:bg-white/10"
-                }`}
+                  }`}
               >
                 All
               </button>
               <button
                 onClick={() => setStatusFilter("open")}
-                className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
-                  statusFilter === "open"
+                className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${statusFilter === "open"
                     ? "bg-accent text-accent-foreground"
                     : "bg-white/5 text-muted-foreground hover:bg-white/10"
-                }`}
+                  }`}
               >
                 Open
               </button>
               <button
                 onClick={() => setStatusFilter("rented")}
-                className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
-                  statusFilter === "rented"
+                className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${statusFilter === "rented"
                     ? "bg-primary text-white"
                     : "bg-white/5 text-muted-foreground hover:bg-white/10"
-                }`}
+                  }`}
               >
                 Rented
               </button>
               <button
                 onClick={() => setStatusFilter("sold")}
-                className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
-                  statusFilter === "sold"
+                className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${statusFilter === "sold"
                     ? "bg-orange-500 text-white"
                     : "bg-white/5 text-muted-foreground hover:bg-white/10"
-                }`}
+                  }`}
               >
                 Sold Out
               </button>
