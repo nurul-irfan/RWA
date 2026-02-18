@@ -29,6 +29,9 @@ const AdminProperties = () => {
     }
   };
 
+  console.log(getStatusBadge,);
+  
+
   return (
     <AdminLayout>
       <div className="space-y-6">
