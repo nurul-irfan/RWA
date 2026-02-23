@@ -12,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
+import { useAuth } from "@/context/AuthContext";
 
 const UserLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -34,11 +35,16 @@ const UserLayout = () => {
     setSidebarOpen(false);
   }, [location.pathname]);
 
+  const { logout } = useAuth();
+
   const handleLogout = () => {
+    logout();
+
     toast({
       title: "Logged out",
       description: "You have been logged out successfully.",
     });
+
     navigate("/");
   };
 

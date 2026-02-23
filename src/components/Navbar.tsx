@@ -5,12 +5,16 @@ import { toast } from "@/hooks/use-toast";
 
 import { useAppKitAccount } from "@reown/appkit/react";
 import AuthModal from "@/components/AuthModal";
+import { useAuth } from "@/context/AuthContext";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
 
-  /* Wallet connection state */
+  /* 🔥 REAL LOGIN STATE (TOKEN BASED) */
+  const { isLoggedIn } = useAuth();
+
+  /* Wallet connection (optional feature only) */
   const { isConnected } = useAppKitAccount();
 
   const location = useLocation();
@@ -25,7 +29,7 @@ const Navbar = () => {
     { name: "Blog", path: "/blog" },
   ];
 
-  /* Auto-close mobile menu on route change */
+  /* Close mobile menu on route change */
   useEffect(() => {
     setIsOpen(false);
   }, [location.pathname]);
@@ -38,19 +42,25 @@ const Navbar = () => {
     };
   }, [isOpen]);
 
-  /* Wallet connect toast */
+  /* Wallet connect toast (optional) */
   useEffect(() => {
     if (isConnected) {
       toast({
         title: "Wallet Connected",
         description: "Welcome to Estate Protocol",
       });
-      setAuthOpen(false); // close modal after connect
     }
   }, [isConnected]);
 
+  /* 🔥 AUTO CLOSE MODAL AFTER LOGIN */
+  useEffect(() => {
+    if (isLoggedIn) {
+      setAuthOpen(false);
+    }
+  }, [isLoggedIn]);
+
   const handleProfileClick = () => {
-    navigate("/dashboard/kyc");
+    navigate("/dashboard/profile");
   };
 
   return (
@@ -59,19 +69,13 @@ const Navbar = () => {
         <div className="container mx-auto px-4 lg:px-8">
           <div className="flex items-center justify-between h-16 lg:h-20">
 
-            {/* Logo */}
             <Link to="/" className="flex items-center gap-2">
-              <img
-                src="/logo/logo.svg"
-                alt="Estate Protocol"
-                className="h-8 sm:h-10 object-contain"
-              />
+              <img src="/logo/logo.svg" className="h-8 sm:h-10" />
             </Link>
 
-            {/* Desktop Navigation */}
             {!isDashboard && (
               <div className="hidden lg:flex items-center gap-8">
-                {navLinks.map((link) => (
+                {navLinks.map(link => (
                   <Link
                     key={link.name}
                     to={link.path}
@@ -87,9 +91,9 @@ const Navbar = () => {
               </div>
             )}
 
-            {/* Desktop Actions */}
+            {/* 🔥 LOGIN / PROFILE SWITCH */}
             <div className="hidden lg:flex items-center gap-3">
-              {!isConnected ? (
+              {!isLoggedIn ? (
                 <button
                   onClick={() => setAuthOpen(true)}
                   className="px-5 py-2 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 text-white font-medium"
@@ -99,39 +103,33 @@ const Navbar = () => {
               ) : (
                 <button
                   onClick={handleProfileClick}
-                  className="p-2.5 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 hover:opacity-90 transition shadow-lg"
-                  title="Go to Dashboard"
+                  className="p-2.5 rounded-full bg-gradient-to-r from-purple-500 to-pink-500"
                 >
                   <User className="w-5 h-5 text-white" />
                 </button>
               )}
             </div>
 
-            {/* Mobile Menu Toggle */}
             <button
-              onClick={() => setIsOpen((prev) => !prev)}
+              onClick={() => setIsOpen(prev => !prev)}
               className="lg:hidden p-2 text-white"
             >
-              {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              {isOpen ? <X /> : <Menu />}
             </button>
           </div>
 
-          {/* Mobile Menu */}
+          {/* MOBILE MENU */}
           {isOpen && (
             <div className="lg:hidden absolute left-0 right-0 top-full bg-black border-t border-white/10 p-6 flex flex-col gap-6">
               {!isDashboard &&
-                navLinks.map((link) => (
-                  <Link
-                    key={link.name}
-                    to={link.path}
-                    className="text-lg font-medium text-muted-foreground"
-                  >
+                navLinks.map(link => (
+                  <Link key={link.name} to={link.path}>
                     {link.name}
                   </Link>
                 ))}
 
               <div className="flex flex-col gap-4 pt-4 border-t border-white/10">
-                {!isConnected ? (
+                {!isLoggedIn ? (
                   <button
                     onClick={() => {
                       setAuthOpen(true);
@@ -147,7 +145,7 @@ const Navbar = () => {
                     className="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-white/10 text-white"
                   >
                     <User className="w-5 h-5" />
-                    My Portfolio
+                    My Profile
                   </button>
                 )}
               </div>
@@ -156,7 +154,6 @@ const Navbar = () => {
         </div>
       </nav>
 
-      {/* Auth Modal */}
       <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />
     </>
   );
