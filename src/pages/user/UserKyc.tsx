@@ -48,7 +48,7 @@ const authFetch = async (url: string, options: RequestInit = {}) => {
   return res;
 };
 
-type KycStatus = "idle" | "pending" | "verified" | "rejected";
+type KycStatus = "idle" | "pending" | "approved" | "rejected";
 
 const UserKYC = () => {
   const { address, isConnected } = useAccount();
@@ -62,7 +62,7 @@ const UserKYC = () => {
     firstName: "",
     lastName: "",
     email: "",
-    country: "India",
+    country: "",
     documentType: "",
     documentFiles: [] as File[],
   });
@@ -173,6 +173,12 @@ const UserKYC = () => {
       const data = await res.json();
       setKycStatus("pending");
       toast({ title: "KYC Submitted", description: data.message });
+
+      setKycStatus("approved");
+      toast({ title: "KYC Approved", description: data.message });
+
+      setKycStatus("rejected");
+      toast({ title: "KYC Rejected", description: data.message });
     } catch (err: any) {
       toast({ title: "Upload Failed", description: err.message });
     } finally {
@@ -212,7 +218,7 @@ const UserKYC = () => {
     );
   }
 
-  if (kycStatus === "verified") {
+  if (kycStatus === "approved") {
     return (
       <div className="max-w-xl mx-auto px-4 py-10">
         <div className="rounded-3xl border border-green-500/20 bg-green-500/5 p-10 text-center backdrop-blur-sm">
@@ -270,6 +276,19 @@ const UserKYC = () => {
               }
             />
           </div>
+
+          <div className="space-y-2">
+            <Label className="text-white/60 ml-1">Country</Label>
+            <Input
+              className="bg-white/5 border-white/10 text-white h-12 rounded-xl"
+              placeholder="Enter country"
+              value={formData.country}
+              onChange={(e) =>
+                setFormData({ ...formData, country: e.target.value })
+              }
+            />
+          </div>
+
           <div className="space-y-2 md:col-span-2">
             <Label className="text-white/60 ml-1">Email Address</Label>
             <Input
