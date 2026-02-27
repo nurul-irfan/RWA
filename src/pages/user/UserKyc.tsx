@@ -191,10 +191,10 @@ const UserKYC = () => {
     return (
       <div className="flex flex-col items-center justify-center min-h-[400px] space-y-4">
         <div className="relative">
-          <div className="h-16 w-16 rounded-full border-t-2 border-b-2 border-blue-500 animate-spin"></div>
-          <div className="absolute top-0 left-0 h-16 w-16 rounded-full border-l-2 border-r-2 border-blue-200/20 animate-pulse"></div>
+          <div className="h-16 w-16 rounded-full border-t-2 border-b-2 border-purple-500 animate-spin"></div>
+          <div className="absolute top-0 left-0 h-16 w-16 rounded-full border-l-2 border-r-2 border-purple-200/20 animate-pulse"></div>
         </div>
-        <p className="text-blue-400 font-medium animate-pulse">
+        <p className="text-purple-400 font-medium animate-pulse">
           Fetching account details...
         </p>
       </div>
@@ -257,7 +257,7 @@ const UserKYC = () => {
           <div className="space-y-2">
             <Label className="text-white/60 ml-1">First Name</Label>
             <Input
-              className="bg-white/5 border-white/10 text-white h-12 rounded-xl focus:ring-blue-500"
+              className="bg-white/5 border-white/10 text-white h-12 rounded-xl focus:ring-purple-500"
               placeholder="Enter first name"
               value={formData.firstName}
               onChange={(e) =>
@@ -308,7 +308,7 @@ const UserKYC = () => {
             onClick={() => setKycMethod("provider")}
             className={`flex-1 py-3 rounded-xl text-sm font-medium transition-all ${
               kycMethod === "provider"
-                ? "bg-blue-600 text-white shadow-lg"
+                ? "bg-purple-600 text-white shadow-lg"
                 : "text-white/40 hover:text-white"
             }`}
           >
@@ -318,7 +318,7 @@ const UserKYC = () => {
             onClick={() => setKycMethod("manual")}
             className={`flex-1 py-3 rounded-xl text-sm font-medium transition-all ${
               kycMethod === "manual"
-                ? "bg-blue-600 text-white shadow-lg"
+                ? "bg-purple-600 text-white shadow-lg"
                 : "text-white/40 hover:text-white"
             }`}
           >
@@ -328,7 +328,7 @@ const UserKYC = () => {
 
         {kycMethod === "provider" ? (
           <Button
-            className="w-full h-14 rounded-2xl bg-blue-600 hover:bg-blue-500 text-lg font-semibold"
+            className="w-full h-14 rounded-2xl bg-purple-600 hover:bg-purple-500 text-lg font-semibold"
             onClick={startAutoVerification}
             disabled={submitting}
           >
@@ -360,7 +360,7 @@ const UserKYC = () => {
               <Label className="text-white/60 ml-1">
                 Upload File (PDF, JPG, PNG)
               </Label>
-              <div className="border-2 border-dashed border-white/10 rounded-2xl p-4 hover:border-blue-500/50 transition-colors">
+              <div className="border-2 border-dashed border-white/10 rounded-2xl p-4 hover:border-purple-500/50 transition-colors">
                 <Input
                   type="file"
                   multiple
@@ -380,7 +380,7 @@ const UserKYC = () => {
 
             <Button
               type="submit"
-              className="w-full h-14 rounded-2xl bg-blue-600 hover:bg-blue-500 text-lg font-semibold"
+              className="w-full h-14 rounded-2xl bg-purple-600 hover:bg-purple-500 text-lg font-semibold"
               disabled={submitting}
             >
               {submitting ? (

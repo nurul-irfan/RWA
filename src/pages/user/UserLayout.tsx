@@ -27,7 +27,7 @@ const UserLayout = () => {
 
     { icon: Wallet, label: "Wallets", path: "/dashboard/wallets" },
     // { icon: Vote, label: "Governance", path: "/dashboard/governance" },
-    { icon: Users, label: "Refer & Earn", path: "/dashboard/refer" },
+    // { icon: Users, label: "Refer & Earn", path: "/dashboard/refer" },
   ];
 
   // ✅ Auto close sidebar on route change (mobile)
