@@ -92,7 +92,7 @@ const PropertyCard = ({ property }: PropertyCardProps) => {
         {/* Token Price */}
         <div className="flex items-center justify-between">
           <span className="text-xs text-muted-foreground">Token Price</span>
-          <span className="font-bold text-white">${property.tokenPrice}</span>
+          <span className="font-bold text-white">BNB{parseInt(property?.onchain?.rwaToken?.price)}</span>
         </div>
       </div>
     </Link>

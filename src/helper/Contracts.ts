@@ -397,7 +397,7 @@ export const identityRegistryAbi = [
         "stateMutability": "nonpayable",
         "type": "function"
     }
-];
+] as const;
 
 export const legalRegistryAbi = [
     {
@@ -754,7 +754,7 @@ export const legalRegistryAbi = [
         "stateMutability": "view",
         "type": "function"
     }
-];
+] as const;
 
 export const rwaTokenAbi = [
     {
@@ -1635,7 +1635,7 @@ export const rwaTokenAbi = [
         "stateMutability": "payable",
         "type": "receive"
     }
-];
+] as const;
 
 export const bidContractAbi = [
     {
@@ -2107,7 +2107,7 @@ export const bidContractAbi = [
         "stateMutability": "pure",
         "type": "function"
     }
-];
+] as const;
 
 export const managerAbi = [
     {
@@ -3387,4 +3387,4 @@ export const managerAbi = [
         "stateMutability": "view",
         "type": "function"
     }
-];
+] as const;

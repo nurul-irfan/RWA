@@ -4,22 +4,47 @@ import Footer from "@/components/Footer";
 import PropertyCard from "@/components/PropertyCard";
 import { properties } from "@/data/mockData";
 import { Search, SlidersHorizontal } from "lucide-react";
-import { useAllProperties } from "@/api/useAllProperties";
+import { useGetAllProperties } from "@/api/useProperty";
+import { zeroAddress } from "viem";
 
 const Marketplace = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
 
-  const { data, error } = useAllProperties();
+  const { data, isLoading, isError, error, refetch } =
+    useGetAllProperties();
+  console.log({ data, isLoading, isError, error, refetch })
+
+  if (isLoading) return <p>Loading properties...</p>;
+
+  if (isError)
+    return (
+      <div>
+        <p>Error: {(error as Error).message}</p>
+        <button onClick={() => refetch()}>
+          Retry
+        </button>
+      </div>
+    );
+
+  if (!data?.length)
+    return <p>No properties found.</p>;
 
   const filteredProperties = data.filter((property) => {
+    const tokenAddress = property?.onchain?.rwaToken;
+
+    const hasValidToken =
+      tokenAddress !== zeroAddress;
+
     const matchesSearch =
-      property.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      property.location.toLowerCase().includes(searchTerm.toLowerCase());
+      property?.onchain?.rwaToken?.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      property?.onchain?.countryCodes.includes(searchTerm.toLowerCase());
     const matchesStatus =
       statusFilter === "all" || property.investmentStatus === statusFilter;
-    return matchesSearch && matchesStatus;
+
+    return hasValidToken && matchesSearch && matchesStatus;;
   });
+
 
   return (
     <div className="min-h-screen bg-background">
@@ -64,8 +89,8 @@ const Marketplace = () => {
               <button
                 onClick={() => setStatusFilter("all")}
                 className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${statusFilter === "all"
-                    ? "bg-primary text-white"
-                    : "bg-white/5 text-muted-foreground hover:bg-white/10"
+                  ? "bg-primary text-white"
+                  : "bg-white/5 text-muted-foreground hover:bg-white/10"
                   }`}
               >
                 All
@@ -73,8 +98,8 @@ const Marketplace = () => {
               <button
                 onClick={() => setStatusFilter("open")}
                 className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${statusFilter === "open"
-                    ? "bg-accent text-accent-foreground"
-                    : "bg-white/5 text-muted-foreground hover:bg-white/10"
+                  ? "bg-accent text-accent-foreground"
+                  : "bg-white/5 text-muted-foreground hover:bg-white/10"
                   }`}
               >
                 Open
@@ -82,8 +107,8 @@ const Marketplace = () => {
               <button
                 onClick={() => setStatusFilter("rented")}
                 className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${statusFilter === "rented"
-                    ? "bg-primary text-white"
-                    : "bg-white/5 text-muted-foreground hover:bg-white/10"
+                  ? "bg-primary text-white"
+                  : "bg-white/5 text-muted-foreground hover:bg-white/10"
                   }`}
               >
                 Rented
@@ -91,8 +116,8 @@ const Marketplace = () => {
               <button
                 onClick={() => setStatusFilter("sold")}
                 className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${statusFilter === "sold"
-                    ? "bg-orange-500 text-white"
-                    : "bg-white/5 text-muted-foreground hover:bg-white/10"
+                  ? "bg-orange-500 text-white"
+                  : "bg-white/5 text-muted-foreground hover:bg-white/10"
                   }`}
               >
                 Sold Out

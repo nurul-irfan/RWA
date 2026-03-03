@@ -1,65 +1,183 @@
-import { useMemo } from "react";
-import { useReadContract } from "wagmi";
-import { formatUnits } from "viem";
-import { manager, managerAbi } from "@/helper/Contracts";
-import { properties as mockProperties, Property } from "@/data/mockData";
+import { legalRegistry, legalRegistryAbi, manager, managerAbi } from "@/helper/Contracts";
+import { useQuery } from "@tanstack/react-query";
+import { multicall, MulticallParameters } from '@wagmi/core'
+import { wagmiAdapter } from "@/providers/WalletProvider";
 
-export function useProperty(assetId: string) {
-  const { data, isLoading, error } = useReadContract({
-    address: manager as `0x${string}`,
-    abi: managerAbi,
-    functionName: "getRwaWithDataByAddetId",
-    args: [BigInt(assetId)],
-    query: {
-      staleTime: 30_000,
-      enabled: !!assetId,
-    },
-  });
-  
-  const mappedProperty: Property | null = useMemo(() => {
-    if (!data) return null;
 
-    // data is a single struct, not array
-    const rwa = data as any;
+const API_BASE_URL =
+    (typeof import.meta !== "undefined" &&
+        import.meta.env?.VITE_API_BASE_URL) ||
+    "";
 
-    const mock = mockProperties.find(
-      (p) => p.id === rwa.assetId.toString()
+const getAuthToken = () => {
+    if (typeof window === "undefined") return "";
+    return (
+        localStorage.getItem("token") ||
+        localStorage.getItem("access_token") ||
+        ""
     );
+};
 
-    if (!mock) return null;
+const fetchOnchainAssetsMulticall = async (properties) => {
+    try {
+        const withBlockchain = properties.filter(
+            (p) => p?.blockchain_id
+        );
 
-    const totalTokens = Number(formatUnits(rwa.cap, 18));
-    const availableTokens = Number(
-      formatUnits(BigInt(rwa.cap) - BigInt(rwa.totalSupply), 18)
-    );
+        if (!withBlockchain.length) return properties;
 
-    const fundedPercent =
-      rwa.cap > 0n
-        ? Number((rwa.totalSupply * 100n) / rwa.cap)
-        : 0;
+        const assetCalls = withBlockchain.map((p) => ({
+            address: legalRegistry,
+            abi: legalRegistryAbi,
+            functionName: "getAsset",
+            args: [BigInt(p.blockchain_id)],
+        }));
 
-    const investmentStatus =
-      availableTokens > 0 ? "open" : "sold";
+        const rwaByAssetCalls = withBlockchain.map((p) => ({
+            address: manager,
+            abi: managerAbi,
+            functionName: "getRwaWithDataByAddetId",
+            args: [BigInt(p.blockchain_id)],
+        }));
 
-    const rentStatus =
-      rwa.status === 1 ? "rented" : "vacant";
+        const assetResults = await multicall(wagmiAdapter.wagmiConfig, {
+            contracts: assetCalls,
+        } as MulticallParameters);
 
-    return {
-      ...mock,
-      id: rwa.assetId.toString(),
-      name: rwa.name,
-      tokenPrice: Number(formatUnits(rwa.price, 18)),
-      totalTokens,
-      availableTokens,
-      fundedPercent,
-      investmentStatus,
-      rentStatus,
-    };
-  }, [data]);
+        const rwaByAssetResults = await multicall(wagmiAdapter.wagmiConfig, {
+            contracts: rwaByAssetCalls,
+        } as MulticallParameters);
 
-  return {
-    data: mappedProperty,
-    isLoading,
-    error,
-  };
-}
+        const onchainMap = {};
+
+        withBlockchain.forEach((property, index) => {
+            const asset = assetResults[index]?.result;
+            const rwaToken = rwaByAssetResults[index]?.result;
+
+            if (!asset) return;
+
+            onchainMap[property.blockchain_id] = {
+                propertyOwner: asset[0],
+                countryCodes: asset[1],
+                documentURI: asset[2],
+                status: Number(asset[3]),
+                rwaToken: rwaToken,
+            };
+        });
+
+        return properties.map((property) => {
+            if (!property?.blockchain_id) return property;
+
+            return {
+                ...property,
+                onchain:
+                    onchainMap[property.blockchain_id] || null,
+            };
+        });
+    } catch (error) {
+        console.error("Multicall failed:", error);
+        return properties;
+    }
+};
+
+const fetchSingleOnchainAsset = async (blockchainId) => {
+    try {
+        const [assetResult, approvalResult] = await multicall(
+            wagmiAdapter.wagmiConfig,
+            {
+                contracts: [
+                    {
+                        address: legalRegistry,
+                        abi: legalRegistryAbi,
+                        functionName: "getAsset",
+                        args: [BigInt(blockchainId)],
+                    },
+                    {
+                        address: manager,
+                        abi: managerAbi,
+                        functionName: "getRwaWithDataByAddetId",
+                        args: [BigInt(blockchainId)],
+                    },
+                ],
+            } as unknown as MulticallParameters
+        );
+
+        const asset = assetResult?.result;
+        const approved = approvalResult?.result;
+
+        if (!asset) return null;
+
+        return {
+            propertyOwner: asset[0],
+            countryCodes: asset[1],
+            documentURI: asset[2],
+            status: Number(asset[3]),
+            isApproved: approved,
+        };
+    } catch (error) {
+        console.error("Single multicall failed:", error);
+        return null;
+    }
+};
+
+export const useGetAllProperties = () =>
+    useQuery({
+        queryKey: ["allProperties"],
+        staleTime: 60_000,
+        queryFn: async () => {
+            const res = await fetch(
+                `${API_BASE_URL}/api/property/getAllProperties`,
+                {
+                    headers: {
+                        Authorization: `Bearer ${getAuthToken()}`,
+                    },
+                }
+            );
+
+            if (!res.ok)
+                throw new Error("Failed to fetch properties");
+
+            const properties = await res.json();
+
+            return await fetchOnchainAssetsMulticall(
+                properties.data
+            );
+        },
+    });
+
+
+
+export const useGetPropertyById = (id) =>
+    useQuery({
+        queryKey: ["propertyById", id],
+        enabled: !!id,
+        staleTime: 60_000,
+        queryFn: async () => {
+            const res = await fetch(
+                `${API_BASE_URL}/api/property/getPropertyById/${id}`,
+                {
+                    headers: {
+                        Authorization: `Bearer ${getAuthToken()}`,
+                    },
+                }
+            );
+
+            if (!res.ok)
+                throw new Error("Failed to fetch property");
+
+            const property = await res.json();
+
+            console.log({property:property.data.blockchain_id})
+            if (!property?.data?.blockchain_id) {
+                return property.data;
+            }
+
+
+            const onchain =
+                await fetchSingleOnchainAsset(
+                    property?.data?.blockchain_id
+                );
+
+            return { ...property.data, onchain };
+        },
+    });

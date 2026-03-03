@@ -14,12 +14,40 @@ import {
   Calendar,
 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
-import { useProperty } from "@/api/useProperty";
+import { useGetPropertyById } from "@/api/useProperty";
+import { formatUnits, parseEther } from "viem";
+import { useInvest } from "@/api/useInvest";
+import { useConnection } from "wagmi";
+import { useAuth } from "@/context/AuthContext";
+import { useState } from "react";
+import Address from "@/components/Address";
 
 const PropertyDetail = () => {
   const { id } = useParams();
-  const { data, isLoading, error } = useProperty(id);
+  const { data, isLoading, error } = useGetPropertyById(id);
 
+  const { address } = useConnection()
+  const { mutateAsync, isPending } = useInvest()
+
+  const price = data?.onchain?.isApproved?.price ?? 0n
+  const decimals = 18n
+
+  const [investAmount, setInvestAmount] = useState<string>("")
+  const available =
+    (data?.onchain?.isApproved?.cap ?? 0n) -
+    (data?.onchain?.isApproved?.totalSupply ?? 0n)
+
+  const buyAmount =
+    investAmount && Number(investAmount) > 0
+      ? parseEther(investAmount)
+      : 0n
+
+  const estimatedCost =
+    buyAmount > 0n
+      ? (buyAmount * price) / (10n ** decimals)
+      : 0n
+
+  console.log({ data })
   if (!data) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
@@ -35,12 +63,68 @@ const PropertyDetail = () => {
     );
   }
 
-  const handleBuyTokens = () => {
-    toast({
-      title: "Dev Mode",
-      description: "Token purchase is for Devnstration purposes only.",
-    });
-  };
+  const handleBuyTokens = async () => {
+    try {
+      if (!address) {
+        toast({
+          title: "Wallet Required",
+          description: "Please connect your wallet",
+          variant: "destructive",
+        })
+        return
+      }
+
+      const tokenAddress = data?.onchain?.isApproved?.token as `0x${string}`
+
+      if (!tokenAddress) {
+        toast({
+          title: "Token Not Deployed",
+          description: "Property token not available",
+          variant: "destructive",
+        })
+        return
+      }
+
+      if (!investAmount || Number(investAmount) <= 0) {
+        toast({
+          title: "Invalid Amount",
+          description: "Enter valid token amount",
+          variant: "destructive",
+        })
+        return
+      }
+
+      // Convert token amount to 18 decimals
+      const buyAmount = parseEther(investAmount)
+
+      const price = data.onchain.isApproved.price
+      const decimals = 18n
+
+      const cost = (buyAmount * price) / (10n ** decimals)
+
+      await mutateAsync({
+        rwaToken: tokenAddress,
+        account: address as `0x${string}`,
+        buyAmount,
+        value: cost,
+      })
+
+      toast({
+        title: "Investment Successful",
+        description: `Purchased ${investAmount} tokens`,
+      })
+
+      setInvestAmount("")
+    } catch (error: any) {
+      console.error(error)
+
+      toast({
+        title: "Transaction Failed",
+        description: error?.shortMessage || error?.message || "Something went wrong",
+        variant: "destructive",
+      })
+    }
+  }
 
   const getStatusBadge = () => {
     switch (data.investmentStatus) {
@@ -206,21 +290,32 @@ const PropertyDetail = () => {
                   <div className="flex items-center justify-between">
                     <span className="text-muted-foreground">Total Tokens</span>
                     <span className="text-white font-medium">
-                      {data.totalTokens.toLocaleString()}
+                      {formatUnits(data?.onchain?.isApproved?.cap ?? 0n, 18)}
+
                     </span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground">Token Address</span>
+                    <Address address={data?.onchain?.isApproved?.token}/>
                   </div>
 
                   <div className="flex items-center justify-between">
                     <span className="text-muted-foreground">Available</span>
                     <span className="text-white font-medium">
-                      {data.availableTokens.toLocaleString()}
+                      {
+                        formatUnits(
+                          BigInt(data?.onchain?.isApproved?.cap ?? 0) -
+                          BigInt(data?.onchain?.isApproved?.totalSupply ?? 0),
+                          18
+                        )
+                      }
                     </span>
                   </div>
 
                   <div className="flex items-center justify-between">
                     <span className="text-muted-foreground">Monthly Rent</span>
                     <span className="text-white font-medium">
-                      ${data.monthlyRent.toLocaleString()}
+                      BNB{formatUnits(data?.onchain?.isApproved?.rentAmount ?? 0n, 18)}
                     </span>
                   </div>
                 </div>
@@ -243,16 +338,61 @@ const PropertyDetail = () => {
                   </div>
                 </div>
 
-                <button
-                  onClick={handleBuyTokens}
-                  disabled={data.investmentStatus === "sold"}
-                  className={`w-full py-4 rounded-xl font-semibold transition-all ${data.investmentStatus === "sold"
-                    ? "bg-white/10 text-muted-foreground cursor-not-allowed"
-                    : "btn-wallet"
-                    }`}
-                >
-                  {data.investmentStatus === "sold" ? "Sold Out" : "Buy Tokens"}
-                </button>
+                <div className="space-y-4">
+                  {/* Token Amount Input */}
+                  <div className="flex flex-col gap-2">
+                    <label className="text-sm text-muted-foreground">
+                      Enter Token Amount
+                    </label>
+
+                    <input
+                      type="number"
+                      min="0"
+                      placeholder="e.g. 100"
+                      value={investAmount}
+                      onChange={(e) => setInvestAmount(e.target.value)}
+                      className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white outline-none focus:border-primary transition"
+                    />
+
+                    {/* Available */}
+                    <p className="text-xs text-muted-foreground">
+                      Available: {formatUnits((available), 18)} tokens
+                    </p>
+
+                    {/* Estimated Cost */}
+                    {estimatedCost > 0n && (
+                      <p className="text-sm text-muted-foreground">
+                        Estimated Cost:{" "}
+                        <span className="text-white font-medium">
+                          {formatUnits(estimatedCost, 18)} BNB
+                        </span>
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Buy Button */}
+                  <button
+                    onClick={handleBuyTokens}
+                    disabled={
+                      isPending ||
+                      data.investmentStatus === "sold" ||
+                      buyAmount <= 0n ||
+                      buyAmount > available
+                    }
+                    className={`w-full py-4 rounded-xl font-semibold transition-all ${isPending || data.investmentStatus === "sold"
+                      ? "bg-white/10 text-muted-foreground cursor-not-allowed"
+                      : "btn-wallet"
+                      }`}
+                  >
+                    {isPending
+                      ? "Processing..."
+                      : data.investmentStatus === "sold"
+                        ? "Sold Out"
+                        : buyAmount > available
+                          ? "Exceeds Supply"
+                          : "Buy Tokens"}
+                  </button>
+                </div>
               </div>
 
               {/* Stats */}
