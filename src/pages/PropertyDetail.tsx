@@ -26,28 +26,24 @@ const PropertyDetail = () => {
   const { id } = useParams();
   const { data, isLoading, error } = useGetPropertyById(id);
 
-  const { address } = useConnection()
-  const { mutateAsync, isPending } = useInvest()
+  const { address } = useConnection();
+  const { mutateAsync, isPending } = useInvest();
 
-  const price = data?.onchain?.isApproved?.price ?? 0n
-  const decimals = 18n
+  const price = data?.onchain?.isApproved?.price ?? 0n;
+  const decimals = 18n;
 
-  const [investAmount, setInvestAmount] = useState<string>("")
+  const [investAmount, setInvestAmount] = useState<string>("");
   const available =
     (data?.onchain?.isApproved?.cap ?? 0n) -
-    (data?.onchain?.isApproved?.totalSupply ?? 0n)
+    (data?.onchain?.isApproved?.totalSupply ?? 0n);
 
   const buyAmount =
-    investAmount && Number(investAmount) > 0
-      ? parseEther(investAmount)
-      : 0n
+    investAmount && Number(investAmount) > 0 ? parseEther(investAmount) : 0n;
 
   const estimatedCost =
-    buyAmount > 0n
-      ? (buyAmount * price) / (10n ** decimals)
-      : 0n
+    buyAmount > 0n ? (buyAmount * price) / 10n ** decimals : 0n;
 
-  console.log({ data })
+  console.log({ data });
   if (!data) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
@@ -70,19 +66,19 @@ const PropertyDetail = () => {
           title: "Wallet Required",
           description: "Please connect your wallet",
           variant: "destructive",
-        })
-        return
+        });
+        return;
       }
 
-      const tokenAddress = data?.onchain?.isApproved?.token as `0x${string}`
+      const tokenAddress = data?.onchain?.isApproved?.token as `0x${string}`;
 
       if (!tokenAddress) {
         toast({
           title: "Token Not Deployed",
           description: "Property token not available",
           variant: "destructive",
-        })
-        return
+        });
+        return;
       }
 
       if (!investAmount || Number(investAmount) <= 0) {
@@ -90,41 +86,42 @@ const PropertyDetail = () => {
           title: "Invalid Amount",
           description: "Enter valid token amount",
           variant: "destructive",
-        })
-        return
+        });
+        return;
       }
 
       // Convert token amount to 18 decimals
-      const buyAmount = parseEther(investAmount)
+      const buyAmount = parseEther(investAmount);
 
-      const price = data.onchain.isApproved.price
-      const decimals = 18n
+      const price = data.onchain.isApproved.price;
+      const decimals = 18n;
 
-      const cost = (buyAmount * price) / (10n ** decimals)
+      const cost = (buyAmount * price) / 10n ** decimals;
 
       await mutateAsync({
         rwaToken: tokenAddress,
         account: address as `0x${string}`,
         buyAmount,
         value: cost,
-      })
+      });
 
       toast({
         title: "Investment Successful",
         description: `Purchased ${investAmount} tokens`,
-      })
+      });
 
-      setInvestAmount("")
+      setInvestAmount("");
     } catch (error: any) {
-      console.error(error)
+      console.error(error);
 
       toast({
         title: "Transaction Failed",
-        description: error?.shortMessage || error?.message || "Something went wrong",
+        description:
+          error?.shortMessage || error?.message || "Something went wrong",
         variant: "destructive",
-      })
+      });
     }
-  }
+  };
 
   const getStatusBadge = () => {
     switch (data.investmentStatus) {
@@ -149,6 +146,14 @@ const PropertyDetail = () => {
     }
   };
 
+  const images =
+    data?.property_media
+      ?.filter((m: any) => m.media_type === "image")
+      ?.flatMap((m: any) => m.media_url) || [];
+
+  const documents =
+    data?.property_media?.filter((m: any) => m.media_type === "document") || [];
+
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
@@ -169,11 +174,31 @@ const PropertyDetail = () => {
             <div className="lg:col-span-2 space-y-8">
               {/* Image Gallery */}
               <div className="glass-card overflow-hidden">
-                <img
-                  src={data.image}
-                  alt={data.name}
-                  className="w-full h-64 lg:h-96 object-cover"
-                />
+                {images.length > 0 ? (
+                  <img
+                    src={images[0]}
+                    alt="Property"
+                    className="w-full h-64 lg:h-96 object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-64 lg:h-96 flex items-center justify-center text-muted-foreground">
+                    No Image Available
+                  </div>
+                )}
+
+                {/* Thumbnail Gallery */}
+                {images.length > 1 && (
+                  <div className="flex gap-3 p-4 overflow-x-auto">
+                    {images.map((img: string, index: number) => (
+                      <img
+                        key={index}
+                        src={img}
+                        alt="property"
+                        className="w-24 h-20 object-cover rounded-lg border border-white/10"
+                      />
+                    ))}
+                  </div>
+                )}
               </div>
 
               {/* Property Info */}
@@ -198,9 +223,7 @@ const PropertyDetail = () => {
                       <Bed className="w-5 h-5 text-primary" />
                     </div>
                     <div>
-                      <p className="text-white font-medium">
-                        {data.bedrooms}
-                      </p>
+                      <p className="text-white font-medium">{data.bedrooms}</p>
                       <p className="text-xs text-muted-foreground">Bedrooms</p>
                     </div>
                   </div>
@@ -209,9 +232,7 @@ const PropertyDetail = () => {
                       <Bath className="w-5 h-5 text-primary" />
                     </div>
                     <div>
-                      <p className="text-white font-medium">
-                        {data.bathrooms}
-                      </p>
+                      <p className="text-white font-medium">{data.bathrooms}</p>
                       <p className="text-xs text-muted-foreground">Bathrooms</p>
                     </div>
                   </div>
@@ -239,27 +260,26 @@ const PropertyDetail = () => {
                   Documents
                 </h3>
                 <div className="grid md:grid-cols-2 gap-4">
-                  {[
-                    "Property Deed",
-                    "Financial Report",
-                    "Legal Agreement",
-                    "Inspection Report",
-                  ].map((doc, index) => (
-                    <button
-                      key={index}
-                      onClick={() =>
-                        toast({
-                          title: "Dev Mode",
-                          description:
-                            "Document download is not available in Dev.",
-                        })
-                      }
-                      className="flex items-center gap-3 p-4 rounded-xl bg-white/5 hover:bg-white/10 transition-colors text-left"
-                    >
-                      <FileText className="w-5 h-5 text-primary" />
-                      <span className="text-white">{doc}</span>
-                    </button>
-                  ))}
+                  {documents.length > 0 ? (
+                    documents.map((doc: any, index: number) => (
+                      <a
+                        key={index}
+                        href={doc.media_url?.[0]}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-3 p-4 rounded-xl bg-white/5 hover:bg-white/10 transition-colors"
+                      >
+                        <FileText className="w-5 h-5 text-primary" />
+                        <span className="text-white">
+                          {doc.doc_type || "Document"}
+                        </span>
+                      </a>
+                    ))
+                  ) : (
+                    <p className="text-muted-foreground">
+                      No documents available
+                    </p>
+                  )}
                 </div>
               </div>
             </div>
@@ -267,7 +287,7 @@ const PropertyDetail = () => {
             {/* Sidebar */}
             <div className="space-y-6">
               {/* Investment Card */}
-              <div className="glass-card p-6 sticky top-24">
+              <div className="glass-card p-6  top-24">
                 <h3 className="font-semibold text-white text-lg mb-6">
                   Investment Details
                 </h3>
@@ -291,31 +311,32 @@ const PropertyDetail = () => {
                     <span className="text-muted-foreground">Total Tokens</span>
                     <span className="text-white font-medium">
                       {formatUnits(data?.onchain?.isApproved?.cap ?? 0n, 18)}
-
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-muted-foreground">Token Address</span>
-                    <Address address={data?.onchain?.isApproved?.token}/>
+                    <Address address={data?.onchain?.isApproved?.token} />
                   </div>
 
                   <div className="flex items-center justify-between">
                     <span className="text-muted-foreground">Available</span>
                     <span className="text-white font-medium">
-                      {
-                        formatUnits(
-                          BigInt(data?.onchain?.isApproved?.cap ?? 0) -
+                      {formatUnits(
+                        BigInt(data?.onchain?.isApproved?.cap ?? 0) -
                           BigInt(data?.onchain?.isApproved?.totalSupply ?? 0),
-                          18
-                        )
-                      }
+                        18,
+                      )}
                     </span>
                   </div>
 
                   <div className="flex items-center justify-between">
                     <span className="text-muted-foreground">Monthly Rent</span>
                     <span className="text-white font-medium">
-                      BNB{formatUnits(data?.onchain?.isApproved?.rentAmount ?? 0n, 18)}
+                      BNB
+                      {formatUnits(
+                        data?.onchain?.isApproved?.rentAmount ?? 0n,
+                        18,
+                      )}
                     </span>
                   </div>
                 </div>
@@ -356,7 +377,7 @@ const PropertyDetail = () => {
 
                     {/* Available */}
                     <p className="text-xs text-muted-foreground">
-                      Available: {formatUnits((available), 18)} tokens
+                      Available: {formatUnits(available, 18)} tokens
                     </p>
 
                     {/* Estimated Cost */}
@@ -379,10 +400,11 @@ const PropertyDetail = () => {
                       buyAmount <= 0n ||
                       buyAmount > available
                     }
-                    className={`w-full py-4 rounded-xl font-semibold transition-all ${isPending || data.investmentStatus === "sold"
-                      ? "bg-white/10 text-muted-foreground cursor-not-allowed"
-                      : "btn-wallet"
-                      }`}
+                    className={`w-full py-4 rounded-xl font-semibold transition-all ${
+                      isPending || data.investmentStatus === "sold"
+                        ? "bg-white/10 text-muted-foreground cursor-not-allowed"
+                        : "btn-wallet"
+                    }`}
                   >
                     {isPending
                       ? "Processing..."
@@ -396,7 +418,7 @@ const PropertyDetail = () => {
               </div>
 
               {/* Stats */}
-              <div className="glass-card p-6">
+              <div className="glass-card  p-6 ">
                 <h3 className="font-semibold text-white text-lg mb-4">
                   Quick Stats
                 </h3>

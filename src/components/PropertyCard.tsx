@@ -26,15 +26,21 @@ const PropertyCard = ({ property }: PropertyCardProps) => {
     return null;
   };
 
+
+  const image =
+  property?.property_media
+    ?.find((m: any) => m.media_type === "image")
+    ?.media_url?.[0] || "/placeholder.png";
+
   return (
     <Link to={`/property/${property.id}`} className="property-card group block">
       {/* Image */}
       <div className="relative h-48 overflow-hidden">
-        <img
-          src={property.image}
-          alt={property.name}
-          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-        />
+  <img
+  src={image}
+  alt={property.name || "Property"}
+  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+/>
         <div className="absolute inset-0 bg-gradient-to-t from-card via-transparent to-transparent" />
         
         {/* Status Badges */}
