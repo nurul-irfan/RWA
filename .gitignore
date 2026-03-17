@@ -9,8 +9,6 @@ bun.lock
 # =========================
 # Environment Variables
 # =========================
-.env
-.env.*
 !.env.example
 
 # =========================
@@ -45,7 +43,6 @@ coverage/
 # =========================
 # IDE / Editor
 # =========================
-.vscode/
 .idea/
 *.swp
 *.swo
@@ -68,7 +65,7 @@ temp/
 # =========================
 # Vite specific
 # =========================
-.env.local
 .env.development.local
 .env.test.local
 .env.production.local
+config.bat
